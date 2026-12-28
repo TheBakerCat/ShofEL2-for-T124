@@ -14,7 +14,9 @@
 #include <ctype.h>
 
 #include <sys/ioctl.h>
+#ifndef __APPLE__
 #include <linux/usbdevice_fs.h>
+#endif
 
 #define USB_CTRL_DEVICE_ENDPOINT_TO_HOST 0x82
 #define USB_CTRL_GET_STATUS 0x00
@@ -31,6 +33,7 @@
 int usb_open_by_vid_pid( uint16_t vid, uint16_t pid, uint8_t wait );
 int usb_close( int usb );
 int usb_send_bulk_txn( int usb, uint32_t ep, uint32_t len, void *data );
+int usb_send_bulk_txn_timeout( int usb, uint32_t ep, uint32_t len, void *data, unsigned int timeout );
 int usb_send_control_txn( int usb, uint8_t bRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex, uint16_t len, uint8_t *data, int32_t timeout );
 
 #endif

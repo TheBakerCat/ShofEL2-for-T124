@@ -8,6 +8,10 @@ all: shofel2_t124 $(BIN_FILES)
 
 CC_x86 ?= gcc
 CFLAGS_x86 := $(CFLAGS)
+ifeq ($(shell uname -s),Darwin)
+CFLAGS_x86 += $(shell pkg-config --cflags libusb-1.0)
+LDLIBS_x86 := $(shell pkg-config --libs libusb-1.0)
+endif
 # shameless copypasta from https://stackoverflow.com/a/2908351/375416
 C_FILES_x86 := $(wildcard exploit/*.c)
 OBJ_FILES_x86 := $(addprefix build/obj_x86/,$(notdir $(C_FILES_x86:.c=.o)))
@@ -20,7 +24,7 @@ build/obj_x86/%.o: exploit/%.c | build/obj_x86
 	$(CC_x86) $(CFLAGS_x86) -c -o $@ $<
 
 shofel2_t124: $(OBJ_FILES_x86)
-	$(CC_x86) $(CFLAGS_x86) -o $@ $^
+	$(CC_x86) $(CFLAGS_x86) -o $@ $^ $(LDLIBS_x86)
 
 # ------------------------
 
