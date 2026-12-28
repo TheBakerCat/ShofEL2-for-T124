@@ -30,7 +30,7 @@ void _post_relocation() {
     register u32 payload_aft_len = *( (u32 *) IRAM_ADD_PAYLOAD_AFT_LENVAR );
     register u32 payload_thumb_mode = *( (u32 *) IRAM_ADD_PAYLOAD_THUMB_MODE );
 
-    memcpy -= INTERMEZZO_LEN;
+    memcpy = (_memcpy_t)((uintptr_t)memcpy - INTERMEZZO_LEN);
     memcpy( (u8 *) BOOTROM_PAYLOAD_ENTRY, (u8 *) IRAM_ADD_PAYLOAD_START, payload_bef_len );
     memcpy( (u8 *) (BOOTROM_PAYLOAD_ENTRY + payload_bef_len), (u8 *) IRAM_ADD_PAYLOAD_CONT, payload_aft_len );
 
@@ -48,7 +48,7 @@ void pre_relocation() {
     memcpy = _memcpy;
     memcpy( dest, &__payload_bin_start, payload_bin_size );
  
-    post_relocation_t post_relocation = _post_relocation - INTERMEZZO_LEN;
+    post_relocation_t post_relocation = (post_relocation_t)((uintptr_t)_post_relocation - INTERMEZZO_LEN);
     post_relocation();
 
 }

@@ -4,16 +4,19 @@ BIN_FILES = reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_d
 
 all: shofel2_t124 $(BIN_FILES)
 
-# --------- x86 ----------
+# --------- Host ----------
 
-CC_x86 = gcc
+CC_x86 ?= gcc
 CFLAGS_x86 := $(CFLAGS)
 # shameless copypasta from https://stackoverflow.com/a/2908351/375416
-C_FILES_x86:= $(wildcard exploit/*.c)
+C_FILES_x86 := $(wildcard exploit/*.c)
 OBJ_FILES_x86 := $(addprefix build/obj_x86/,$(notdir $(C_FILES_x86:.c=.o)))
 -include $(OBJ_FILES_x86:.o=.d)
 
-build/obj_x86/%.o: exploit/%.c
+build/obj_x86 build/obj_arm:
+	mkdir -p $@
+
+build/obj_x86/%.o: exploit/%.c | build/obj_x86
 	$(CC_x86) $(CFLAGS_x86) -c -o $@ $<
 
 shofel2_t124: $(OBJ_FILES_x86)
@@ -24,7 +27,7 @@ shofel2_t124: $(OBJ_FILES_x86)
 
 # ----- ARMv4t Thumb -----
 
-TOOLCHAIN_ARM ?= arm-unknown-eabi-
+TOOLCHAIN_ARM ?= arm-none-eabi-
 CC_ARM = $(TOOLCHAIN_ARM)gcc
 AS_ARM = $(TOOLCHAIN_ARM)as
 OBJCOPY_ARM = $(TOOLCHAIN_ARM)objcopy
@@ -39,7 +42,7 @@ C_FILES_ARM := $(wildcard payloads/*.c)
 OBJ_FILES_ARM := $(addprefix build/obj_arm/,$(notdir $(C_FILES_ARM:.c=.o)))
 -include $(OBJ_FILES_ARM:.o=.d)
 
-build/obj_arm/%.o: payloads/%.c
+build/obj_arm/%.o: payloads/%.c | build/obj_arm
 	$(CC_ARM) $(CFLAGS_ARM) -c -o $@ $<
 
 build/reset_example.elf: build/obj_arm/reset_example.o
