@@ -1,6 +1,6 @@
 CFLAGS := -Wall -Werror -I include -MMD
 
-BIN_FILES = reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin boot_dump.bin
+BIN_FILES = reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin boot_dump.bin dram_loader.bin ccplex_test.bin
 
 all: shofel2_t124 $(BIN_FILES)
 
@@ -42,7 +42,8 @@ CFLAGS_ARM := $(CFLAGS) -march=armv4t -mthumb -Os -ffreestanding \
 	-Wl,--no-dynamic-linker,--build-id=none,-T,payloads/payload.ld
 
 # shameless copypasta from https://stackoverflow.com/a/2908351/375416
-C_FILES_ARM := $(wildcard payloads/*.c)
+# Exclude ARMv7 CCPLEX payloads from the ARMv4T BPMP wildcard build.
+C_FILES_ARM := $(filter-out payloads/ccplex_test.c,$(wildcard payloads/*.c))
 OBJ_FILES_ARM := $(addprefix build/obj_arm/,$(notdir $(C_FILES_ARM:.c=.o)))
 -include $(OBJ_FILES_ARM:.o=.d)
 
@@ -63,6 +64,17 @@ build/mem_dumper_usb_server.elf: build/obj_arm/mem_dumper_usb_server.o
 
 build/boot_dump.elf: build/obj_arm/boot_dump.o
 	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
+
+build/dram_loader.elf: build/obj_arm/dram_loader.o
+	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
+
+CFLAGS_CCPLEX := $(CFLAGS) -march=armv7-a -marm -Os -ffreestanding \
+	-fno-common -fomit-frame-pointer -nostdlib -fno-builtin \
+	-fno-asynchronous-unwind-tables -fno-exceptions \
+	-Wl,--build-id=none,-T,payloads/ccplex_dram.ld
+
+build/ccplex_test.elf: payloads/ccplex_test.c payloads/ccplex_dram.ld | build/obj_arm
+	$(CC_ARM) $(CFLAGS_CCPLEX) -o $@ payloads/ccplex_test.c
 
 build/intermezzo.elf: build/obj_arm/intermezzo.o
 	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
