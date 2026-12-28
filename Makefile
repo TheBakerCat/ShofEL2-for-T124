@@ -1,6 +1,6 @@
 CFLAGS := -Wall -Werror -I include -MMD
 
-BIN_FILES = reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin
+BIN_FILES = reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin boot_dump.bin
 
 all: shofel2_t124 $(BIN_FILES)
 
@@ -59,6 +59,9 @@ build/boot_bct.elf: build/obj_arm/boot_bct.o
 	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
 
 build/mem_dumper_usb_server.elf: build/obj_arm/mem_dumper_usb_server.o
+	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
+
+build/boot_dump.elf: build/obj_arm/boot_dump.o
 	$(CC_ARM) $(CFLAGS_ARM) -o $@ $^
 
 build/intermezzo.elf: build/obj_arm/intermezzo.o
