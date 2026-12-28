@@ -7,3 +7,4 @@ build/
 .*.swp
 *.o
 shofel2_t124
+.DS_Store

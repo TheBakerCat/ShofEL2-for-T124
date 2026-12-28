@@ -1,0 +1,36 @@
+name: Build ShofEL2-for-T124
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc gcc-arm-none-eabi make
+      - name: Build host tool and ARM payloads
+        run: make cleanall && make
+      - name: Verify artifacts
+        run: |
+          test -x shofel2_t124
+          for f in reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin boot_dump.bin dram_loader.bin ccplex_test.bin; do
+            test -s "$f"
+          done
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and libusb
+        run: brew install arm-none-eabi-gcc libusb pkg-config
+      - name: Build host tool and ARM payloads
+        run: make cleanall && make
+      - name: Verify artifacts
+        run: |
+          test -x shofel2_t124
+          for f in reset_example.bin jtag_example.bin intermezzo.bin boot_bct.bin mem_dumper_usb_server.bin boot_dump.bin dram_loader.bin ccplex_test.bin; do
+            test -s "$f"
+          done

@@ -15,20 +15,28 @@ This code is provided without any warranty, use under your own resposability.
 
 ## Usage
 
-You need an arm-*-eabi toolkit. You can use [Crosstool-ng](https://crosstool-ng.github.io/download/) compile it.
+### Requirements
+
+- An `arm-none-eabi-` toolchain (e.g. `gcc-arm-none-eabi` on Debian/Ubuntu, or `brew install arm-none-eabi-gcc` on macOS). Override with `TOOLCHAIN_ARM=<prefix>` if needed.
+- On macOS: `libusb` and `pkg-config` (`brew install libusb pkg-config`).
+- On Linux: direct `usbdevfs` access (no extra runtime dependencies; root/udev permissions may be required).
 
 Build the loader and payloads:
 
     $ cd ShofEL2-for-T124
     $ make
 
-Usage
+Usage (automatically detects both Jetson TK1 `0955:7140` and Shield Tablet `0955:7f40` in RCM mode):
 
-    $ ./shofel2_t124 ( MEM_DUMP | READ_FUSES | BOOT_BCT | PAYLOAD ) [options]
+    $ ./shofel2_t124 ( MEM_DUMP | READ_FUSES | BOOT_BCT | BOOT_DUMP | SDRAM_TEST | LOAD_DRAM | PAYLOAD | DUMP_STACK ) [options]
     $ MEM_DUMP address length out_file -> Dumps "length" bytes starting from "address" to "out_file".
-    $ READ_FUSES out_file -> Dumps the T124 fuses to "out_file" and show them in console. 
+    $ READ_FUSES out_file -> Dumps the T124 fuses to "out_file" and show them in console.
     $ BOOT_BCT -> Boots BCT without applying locks.
-    $ PAYLOAD payload.bin [arm|thumb] -> Boots "payload.bin" the entrymode mode can be specified (thumb by default)
+    $ BOOT_DUMP out_directory -> Reads and double-verifies eMMC boot0/boot1 partitions and EXT_CSD.
+    $ SDRAM_TEST -> Initializes 2 GiB LPDDR3 SDRAM via Shield Tablet BCT params and probes DRAM.
+    $ LOAD_DRAM payload.bin load_addr [entry_addr] [bpmp|ccplex] -> Initializes SDRAM, streams a CRC32-verified payload to DRAM, and launches it on BPMP or Cortex-A15 CCPLEX.
+    $ PAYLOAD payload.bin [arm|thumb] -> Boots "payload.bin" in IRAM; entry mode can be specified (thumb by default).
+    $ DUMP_STACK -> Dumps the RCM stack before smashing it.
     
 
 ## Interesting facts (maybe some of them wrong)
